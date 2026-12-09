@@ -109,4 +109,4 @@ while current_url and current_url not in seen_pages:
     current_url = urljoin(base_url, next_link["href"])
 df.to_csv("hockey_team_statistics.csv", index=False)
 
-TeamSeason.display_summary(df, teams_list)
+TeamSeason.display_summary(TeamSeason, df, teams_list)
