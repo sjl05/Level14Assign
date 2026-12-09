@@ -53,11 +53,9 @@ from teamseason import TeamSeason
 
 #global variables
 base_url = "https://www.scrapethissite.com/pages/forms/"
-
-
 seen_pages = set()
+seen_team_seasons = set()
 current_url = base_url
-
 teams_list = []
 df = pd.DataFrame(columns=["team","year","wins","losses","ot_losses","win_perc","gf","ga","goal_dif", "winning_record"])
 
@@ -66,7 +64,7 @@ df = pd.DataFrame(columns=["team","year","wins","losses","ot_losses","win_perc",
 
 while current_url and current_url not in seen_pages:
     seen_pages.add(current_url)
-    response = rq.get(base_url, timeout=10)
+    response = rq.get(current_url, timeout=10)
     response.raise_for_status()
     soup = bs(response.text, "html.parser")
     team_cards = soup.select("tr.team")
@@ -74,6 +72,11 @@ while current_url and current_url not in seen_pages:
         team = card.select_one("td.name").get_text(strip=True)
 
         year = int(card.select_one("td.year").get_text(strip=True))
+
+        record_key = (team, year)
+        if record_key in seen_team_seasons:
+            continue
+        seen_team_seasons.add(record_key)
 
         wins = int(card.select_one("td.wins").get_text(strip=True))
 
