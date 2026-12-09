@@ -57,7 +57,7 @@ response = rq.get(base_url, timeout=10)
 response.raise_for_status()
 
 teams_list = []
-df = pd.DataFrame(columns=["team","year","wins","losses","ot_losses","win_perc","gf","ga","goal_diff", "winning_record"])
+df = pd.DataFrame(columns=["team","year","wins","losses","ot_losses","win_perc","gf","ga","goal_dif", "winning_record"])
 
 #main code
 #convert the HTML into searchable beautiful soup object
@@ -76,18 +76,20 @@ while continue_pagination == "»":
 
         losses = int(card.select_one("td.losses").get_text(strip=True))
 
-        ot_losses_bs = card.select_one("td.ot-losses")
-        if ot_losses_bs == None:
+        ot_losses_bs = card.select_one("td.ot-losses").get_text(strip=True)
+        if ot_losses_bs == '':
             ot_losses = 0
         elif ot_losses_bs != None:
             ot_losses = card.select_one("td.ot-losses").get_text(strip=True)
 
-        win_perc = card.select_one("td.pct.text-success")
-
-        if win_perc == None:
+        win_perc_succ = card.select_one("td.pct.text-success")
+        win_perc_fail = card.select_one("td.pct.text-danger")
+        if win_perc_succ and win_perc_fail == None:
+            win_perc = float(card.select_one("td.pct.text-success").get_text(strip=True))
+        elif win_perc_succ == None and win_perc_fail:
+            win_perc = float(card.select_one("td.pct.text-danger").get_text(strip=True))
+        elif win_perc_succ == None and win_perc_fail == None:
             win_perc = 0.00
-        elif win_perc != None:
-            win_perc = card.select_one("td.pct.text-success").get_text(strip=True)
 
         gf = int(card.select_one("td.gf").get_text(strip=True))
 
@@ -109,10 +111,10 @@ df.to_csv("hockey_team_statistics.csv", index=False)
 
 print("Summary:")
 print(f"Today we collected {len(teams_list)} records.")
-print(f"There are {len(df.loc(df["winning_records"] == "True"))} Team Seasons with winning records.")
-most_wins = df["win"].max()
+print(f"There are {df["winning_record"].sum()} Team Seasons with winning records.")
+most_wins = df.loc[df["wins"].idxmax()]
 print(f"The team season with the most wins is {most_wins["wins"]} wins by {most_wins["team"]} in {most_wins["year"]}.")
-highest_win_perc = df["win_perc"].max()
-print(f"The team season with highest win percentage was {highest_win_perc["team"]} with a percentage of {highest_win_perc["win_perc"]} in {highest_win_perc["year"]}.")
-greatest_goal_dif = df["goal"]
-print(f"The team season with the greatest goal differential is {} in {}.")
+highest_win_perc = df.loc[df["win_perc"].idxmax()]
+print(f"The team season with highest win percentage was the {highest_win_perc["team"]} with a percentage of {highest_win_perc["win_perc"]} in {highest_win_perc["year"]}.")
+greatest_goal_dif = df.loc[df["goal_dif"].abs().idxmax()]
+print(f"The team season with the greatest goal differential is the {greatest_goal_dif["team"]} in {greatest_goal_dif["year"]} with a differential of {greatest_goal_dif["goal_dif"]}.")
