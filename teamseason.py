@@ -1,8 +1,9 @@
-class TeamSeason:
-    def winning_record_tf(self, win_perc):
+class TeamSeason: #creates a TeamSeason Class
+    def winning_record_tf(self, win_perc): #method to find if the record is a winner or not
         return win_perc > .5
-    def calculate_goal_diff(self, gf, ga):
+    def calculate_goal_diff(self, gf, ga): #method to find the goal differenetial
         return gf - ga
+    #construct the class
     def __init__(self, team, year, wins, losses, overtime_losses, win_percent, goals_for, goals_against):
         self.team = team
         self.year = year
@@ -14,6 +15,7 @@ class TeamSeason:
         self.ga = goals_against
         self.goal_dif = self.calculate_goal_diff(self.gf, self.ga)
         self.win_record = self.winning_record_tf(self.win_perc)
+    #returns a dictionary with all the data from the TeamSeason
     def convert_to_dict(self):
         return {"team":self.team,
                 "year":self.year,
@@ -25,6 +27,7 @@ class TeamSeason:
                 "ga":self.ga,
                 "goal_dif":self.goal_dif,
                 "winning_record":self.win_record}
+    #displays some useful information about the winning teams
     def display_summary(self, df, teams_list):
         print("Summary:")
         print(f"Today we collected {len(teams_list)} records.")
