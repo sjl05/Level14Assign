@@ -53,19 +53,22 @@ from teamseason import TeamSeason
 
 #global variables
 base_url = "https://www.scrapethissite.com/pages/forms/"
-response = rq.get(base_url, timeout=10)
-response.raise_for_status()
+
+
+seen_pages = set()
+current_url = base_url
 
 teams_list = []
 df = pd.DataFrame(columns=["team","year","wins","losses","ot_losses","win_perc","gf","ga","goal_dif", "winning_record"])
 
 #main code
 #convert the HTML into searchable beautiful soup object
-soup = bs(response.text, "html.parser")
 
-pagination_cards = soup.select("div.row.pagination-area li a span")
-continue_pagination = pagination_cards[-1].get_text(strip=True)
-while continue_pagination == "»":
+while current_url and current_url not in seen_pages:
+    seen_pages.add(current_url)
+    response = rq.get(base_url, timeout=10)
+    response.raise_for_status()
+    soup = bs(response.text, "html.parser")
     team_cards = soup.select("tr.team")
     for card in team_cards:
         team = card.select_one("td.name").get_text(strip=True)
@@ -101,20 +104,9 @@ while continue_pagination == "»":
         new_row = pd.DataFrame([team_dict])
         df = pd.concat([df, new_row], ignore_index=True)
     next_link = soup.select_one("li a[aria-label*='Next']")
-    next_url = urljoin(base_url, next_link["href"])
-    next_page = rq.get(next_url, timeout=10)
-    next_soup = bs(next_page.text, "html.parser")
-    soup = next_soup
-    pagination_cards = soup.select("div.row.pagination-area li a span")
-    continue_pagination = pagination_cards[-1].get_text(strip=True)
+    if next_link == None:
+        break
+    current_url = urljoin(base_url, next_link["href"])
 df.to_csv("hockey_team_statistics.csv", index=False)
 
-print("Summary:")
-print(f"Today we collected {len(teams_list)} records.")
-print(f"There are {df["winning_record"].sum()} Team Seasons with winning records.")
-most_wins = df.loc[df["wins"].idxmax()]
-print(f"The team season with the most wins is {most_wins["wins"]} wins by {most_wins["team"]} in {most_wins["year"]}.")
-highest_win_perc = df.loc[df["win_perc"].idxmax()]
-print(f"The team season with highest win percentage was the {highest_win_perc["team"]} with a percentage of {highest_win_perc["win_perc"]} in {highest_win_perc["year"]}.")
-greatest_goal_dif = df.loc[df["goal_dif"].abs().idxmax()]
-print(f"The team season with the greatest goal differential is the {greatest_goal_dif["team"]} in {greatest_goal_dif["year"]} with a differential of {greatest_goal_dif["goal_dif"]}.")
+TeamSeason.display_summary(df, teams_list)

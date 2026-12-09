@@ -25,3 +25,13 @@ class TeamSeason:
                 "ga":self.ga,
                 "goal_dif":self.goal_dif,
                 "winning_record":self.win_record}
+    def display_summary(self, df, teams_list):
+        print("Summary:")
+        print(f"Today we collected {len(teams_list)} records.")
+        print(f"There are {df["winning_record"].sum()} Team Seasons with winning records.")
+        most_wins = df.loc[df["wins"].idxmax()]
+        print(f"The team season with the most wins is {most_wins["wins"]} wins by {most_wins["team"]} in {most_wins["year"]}.")
+        highest_win_perc = df.loc[df["win_perc"].idxmax()]
+        print(f"The team season with highest win percentage was the {highest_win_perc["team"]} with a percentage of {highest_win_perc["win_perc"]} in {highest_win_perc["year"]}.")
+        greatest_goal_dif = df.loc[df["goal_dif"].idxmax()]
+        print(f"The team season with the greatest goal differential is the {greatest_goal_dif["team"]} in {greatest_goal_dif["year"]} with a differential of {greatest_goal_dif["goal_dif"]}.")
